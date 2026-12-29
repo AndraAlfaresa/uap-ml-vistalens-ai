@@ -10,7 +10,7 @@ import tensorflow as tf
 # 1. KONFIGURASI HALAMAN & PATH OTOMATIS (ANTI FILE NOT FOUND)
 # ==========================================================
 st.set_page_config(
-    page_title="VistaLens — Travel Landscape Intelligence",
+    page_title="VistaLens AI — Travel Landscape Intelligence",
     page_icon="▲",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -18,6 +18,7 @@ st.set_page_config(
 
 BASE_DIR = Path(__file__).resolve().parent
 DEFAULT_CLASSES = ["buildings", "forest", "glacier", "mountain", "sea", "street"]
+
 
 def find_model_file() -> Path | None:
     """Mencari file model .keras/.h5 secara otomatis di folder models/ maupun root."""
@@ -38,236 +39,407 @@ def find_model_file() -> Path | None:
                     return found[0]
     return None
 
+
 def find_asset_file(filename: str) -> Path | None:
     for path in [BASE_DIR / "assets" / filename, BASE_DIR / filename]:
         if path.is_file():
             return path
     return None
 
+
 # ==========================================================
-# 2. CUSTOM CSS — EDITORIAL TRAVEL AESTHETIC
+# 2. CUSTOM CSS — DARK MODERN AI STUDIO (OPSI A)
 # ==========================================================
 CUSTOM_CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
 
 :root {
-    --bg-sand: #F4F1EA;
-    --bg-card: #FFFFFF;
-    --bg-subtle: #EAE4D7;
-    --pine-dark: #163029;
-    --pine-main: #1B3B32;
-    --sage: #4B6A5E;
-    --terracotta: #C26D4A;
-    --ink: #1C2421;
-    --ink-muted: #5A6560;
-    --border-soft: #DFD8C8;
+    --bg-base: #090E14;
+    --bg-elevated: #0F1621;
+    --bg-glass: rgba(15, 23, 35, 0.78);
+    --bg-glass-soft: rgba(255, 255, 255, 0.03);
+    --border-subtle: rgba(148, 163, 184, 0.14);
+    --border-glow: rgba(16, 185, 129, 0.38);
+    --accent-emerald: #10B981;
+    --accent-mint: #34D399;
+    --accent-cyan: #06B6D4;
+    --text-primary: #F8FAFC;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
 }
 
-/* Dasar & Tipografi */
+/* Kanvas & Tipografi Utama */
 html, body, [class*="css"] {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    color: var(--ink);
+    color: var(--text-primary);
 }
 
-.stApp {
-    background-color: var(--bg-sand);
+.stApp, [data-testid="stAppViewContainer"] {
+    background-color: var(--bg-base) !important;
+    background-image:
+        radial-gradient(ellipse 80% 50% at 85% -10%, rgba(16, 185, 129, 0.13), transparent 60%),
+        radial-gradient(ellipse 60% 45% at 10% 105%, rgba(6, 182, 212, 0.09), transparent 55%);
+    background-attachment: fixed;
 }
 
-/* Sembunyikan elemen default yang mengganggu */
-#MainMenu {visibility: hidden;}
-footer {visibility: hidden;}
-header[data-testid="stHeader"] {
-    background: transparent;
-}
+#MainMenu, footer { visibility: hidden; }
+header[data-testid="stHeader"] { background: transparent !important; }
 
-/* Padding kontainer utama */
 .block-container {
-    padding-top: 2rem;
-    padding-bottom: 3rem;
-    max-width: 1180px;
+    padding-top: 1.75rem !important;
+    padding-bottom: 3.5rem !important;
+    max-width: 1200px !important;
 }
 
-/* Sidebar styling */
+/* Sidebar Dark Studio */
 section[data-testid="stSidebar"] {
-    background-color: #163029;
-    border-right: 1px solid rgba(255,255,255,0.08);
+    background: linear-gradient(180deg, #0C121B 0%, #090E14 100%) !important;
+    border-right: 1px solid var(--border-subtle) !important;
 }
-section[data-testid="stSidebar"] * {
-    color: #EAE4D7 !important;
+section[data-testid="stSidebar"] > div:first-child {
+    padding-top: 1.4rem;
+}
+.sidebar-logo-row {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 0.2rem;
+}
+.sidebar-logo-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #10B981, #06B6D4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: #04120D;
+    font-size: 1rem;
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.35);
 }
 .sidebar-brand {
-    font-family: 'Fraunces', serif;
-    font-size: 1.55rem;
-    font-weight: 600;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
     letter-spacing: -0.02em;
-    color: #F8F5EE !important;
-    margin-bottom: 0.25rem;
+    color: #F8FAFC !important;
+    line-height: 1.1;
 }
 .sidebar-tag {
-    font-size: 0.72rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
     text-transform: uppercase;
     letter-spacing: 0.12em;
-    color: #A8C0B5 !important;
-    margin-bottom: 1.25rem;
+    color: var(--accent-mint) !important;
+    margin-bottom: 1.35rem;
 }
 .sidebar-card {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 12px;
-    padding: 0.9rem 1rem;
-    margin-bottom: 1rem;
-    font-size: 0.85rem;
-    line-height: 1.55;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 0.95rem 1.05rem;
+    margin-bottom: 0.95rem;
+    font-size: 0.83rem;
+    line-height: 1.6;
+    color: #CBD5E1;
+}
+.sidebar-card-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+    font-weight: 600;
 }
 .cat-pill {
     display: inline-block;
-    background: rgba(255, 255, 255, 0.09);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.22);
+    color: #A7F3D0 !important;
     border-radius: 999px;
-    padding: 0.25rem 0.7rem;
-    margin: 0.2rem 0.25rem 0.2rem 0;
-    font-size: 0.78rem;
+    padding: 0.22rem 0.65rem;
+    margin: 0.2rem 0.22rem 0.2rem 0;
+    font-size: 0.74rem;
+    font-weight: 500;
+}
+.status-row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.8rem;
+    color: #E2E8F0;
+}
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #10B981;
+    box-shadow: 0 0 10px #10B981;
+    flex-shrink: 0;
+}
+.status-dot-err {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #EF4444;
+    box-shadow: 0 0 10px #EF4444;
+    flex-shrink: 0;
+}
+.mono-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.76rem;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    padding: 0.14rem 0.45rem;
+    border-radius: 6px;
+    color: #6EE7B7;
 }
 
-/* Hero Banner */
+/* Hero Banner Futuristik */
 .hero-banner {
-    background: linear-gradient(125deg, #163029 0%, #22473D 55%, #2F564A 100%);
-    border-radius: 18px;
-    padding: 2.2rem 2.5rem;
-    color: #F7F4EC;
-    margin-bottom: 1.8rem;
+    background:
+        linear-gradient(135deg, rgba(16, 25, 39, 0.92) 0%, rgba(11, 27, 33, 0.88) 60%, rgba(13, 35, 38, 0.88) 100%);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 20px;
+    padding: 2.1rem 2.4rem;
+    margin-bottom: 1.65rem;
     position: relative;
     overflow: hidden;
-    box-shadow: 0 12px 30px rgba(22, 48, 41, 0.14);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.hero-banner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+    background-size: 36px 36px;
+    mask-image: radial-gradient(circle at 85% 30%, black 15%, transparent 72%);
+    pointer-events: none;
 }
 .hero-banner::after {
     content: "";
     position: absolute;
-    right: -40px;
-    top: -40px;
-    width: 280px;
-    height: 280px;
+    right: -60px;
+    top: -70px;
+    width: 300px;
+    height: 300px;
     border-radius: 50%;
-    border: 1px solid rgba(244, 241, 234, 0.12);
-    box-shadow: 0 0 0 38px rgba(244, 241, 234, 0.03), 0 0 0 76px rgba(244, 241, 234, 0.02);
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.22) 0%, rgba(6, 182, 212, 0.08) 45%, transparent 72%);
     pointer-events: none;
 }
+.hero-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+    position: relative;
+    z-index: 1;
+}
 .hero-eyebrow {
-    font-size: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
     text-transform: uppercase;
-    letter-spacing: 0.16em;
-    color: #D79C82;
+    letter-spacing: 0.12em;
+    color: #34D399;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.28);
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
     font-weight: 600;
-    margin-bottom: 0.5rem;
+}
+.hero-chips {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+.hero-chip {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: #94A3B8;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    padding: 0.26rem 0.65rem;
+    border-radius: 8px;
 }
 .hero-title {
-    font-family: 'Fraunces', serif;
+    font-family: 'Space Grotesk', sans-serif !important;
     font-size: 2.35rem;
-    font-weight: 600;
-    line-height: 1.15;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
     margin: 0 0 0.65rem 0;
-    color: #FAF8F3;
+    background: linear-gradient(95deg, #FFFFFF 0%, #E2E8F0 55%, #6EE7B7 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    position: relative;
+    z-index: 1;
 }
 .hero-desc {
-    font-size: 0.98rem;
-    line-height: 1.6;
-    color: #D5E0DA;
-    max-width: 680px;
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: #94A3B8;
+    max-width: 720px;
     margin: 0;
+    position: relative;
+    z-index: 1;
 }
 
-/* Styling Tabs */
+/* Navigasi Tab Modern Glass Pill */
 .stTabs [data-baseweb="tab-list"] {
-    gap: 0.5rem;
-    background-color: var(--bg-subtle);
+    gap: 0.4rem;
+    background-color: rgba(15, 23, 35, 0.9);
+    border: 1px solid var(--border-subtle);
     padding: 0.35rem;
-    border-radius: 12px;
+    border-radius: 14px;
     width: fit-content;
-    margin-bottom: 1.25rem;
+    margin-bottom: 1.4rem;
 }
 .stTabs [data-baseweb="tab"] {
-    border-radius: 9px;
-    padding: 0.55rem 1.25rem;
-    font-weight: 600;
-    font-size: 0.9rem;
-    color: var(--ink-muted);
-    background-color: transparent;
+    height: 40px;
+    border-radius: 10px !important;
+    padding: 0 1.25rem !important;
+    font-weight: 600 !important;
+    font-size: 0.88rem !important;
+    color: #94A3B8 !important;
+    background-color: transparent !important;
+    border: none !important;
+    transition: all 0.2s ease;
+}
+.stTabs [data-baseweb="tab"]:hover {
+    color: #F8FAFC !important;
+    background-color: rgba(255, 255, 255, 0.04) !important;
 }
 .stTabs [aria-selected="true"] {
-    background-color: var(--bg-card) !important;
-    color: var(--pine-dark) !important;
-    box-shadow: 0 2px 8px rgba(22, 48, 41, 0.08);
+    background: linear-gradient(135deg, #10B981, #059669) !important;
+    color: #03150E !important;
+    box-shadow: 0 4px 16px rgba(16, 185, 129, 0.32);
+}
+.stTabs [data-baseweb="tab-highlight"],
+.stTabs [data-baseweb="tab-border"] {
+    display: none !important;
 }
 
-/* File Uploader kustom */
-[data-testid="stFileUploader"] {
-    background-color: var(--bg-card);
-    border: 1.5px dashed #BDB4A0;
-    border-radius: 14px;
-    padding: 1rem 1.25rem;
-    transition: border-color 0.2s ease;
+/* File Uploader Dark Glass */
+[data-testid="stFileUploader"] label {
+    color: #CBD5E1 !important;
+    font-weight: 600 !important;
+    font-size: 0.9rem !important;
+    margin-bottom: 0.4rem;
 }
-[data-testid="stFileUploader"]:hover {
-    border-color: var(--pine-main);
+[data-testid="stFileUploaderDropzone"] {
+    background: rgba(15, 23, 35, 0.72) !important;
+    border: 1.5px dashed rgba(148, 163, 184, 0.28) !important;
+    border-radius: 16px !important;
+    padding: 1.35rem 1.5rem !important;
+    transition: all 0.25s ease !important;
+}
+[data-testid="stFileUploaderDropzone"]:hover {
+    border-color: #10B981 !important;
+    background: rgba(16, 185, 129, 0.06) !important;
+    box-shadow: 0 0 28px rgba(16, 185, 129, 0.12);
+}
+[data-testid="stFileUploaderDropzone"] button {
+    background: rgba(16, 185, 129, 0.14) !important;
+    color: #6EE7B7 !important;
+    border: 1px solid rgba(16, 185, 129, 0.35) !important;
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+}
+[data-testid="stFileUploaderDropzone"] button:hover {
+    background: #10B981 !important;
+    color: #03150E !important;
 }
 
-/* Kartu Konten & Hasil Prediksi */
-.editorial-card {
-    background-color: var(--bg-card);
-    border: 1px solid var(--border-soft);
-    border-radius: 16px;
-    padding: 1.5rem 1.65rem;
-    box-shadow: 0 4px 18px rgba(28, 36, 33, 0.04);
+/* Container Border Native (Untuk Gambar & Tabel Evaluasi) */
+[data-testid="stVerticalBlockBorderWrapper"] {
+    background: var(--bg-glass) !important;
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 18px !important;
+    padding: 1.15rem 1.25rem !important;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+}
+
+/* Kartu Konten Glassmorphism */
+.glass-card {
+    background: var(--bg-glass);
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    padding: 1.55rem 1.7rem;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.04);
     margin-bottom: 1rem;
 }
 .result-badge {
-    display: inline-block;
-    background-color: #EDF3F0;
-    color: var(--pine-main);
-    font-size: 0.72rem;
-    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: #34D399;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    padding: 0.3rem 0.75rem;
+    padding: 0.28rem 0.75rem;
     border-radius: 999px;
-    margin-bottom: 0.6rem;
+    margin-bottom: 0.7rem;
 }
 .result-title {
-    font-family: 'Fraunces', serif;
-    font-size: 1.9rem;
-    font-weight: 600;
-    color: var(--pine-dark);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.95rem;
+    font-weight: 700;
+    color: #F8FAFC;
+    letter-spacing: -0.02em;
     margin: 0 0 0.25rem 0;
-    line-height: 1.2;
+    line-height: 1.18;
 }
 .result-sub {
-    font-size: 0.9rem;
-    color: var(--ink-muted);
-    margin-bottom: 1.1rem;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    margin-bottom: 1.25rem;
 }
 
-/* Confidence Bar */
+/* Confidence Bar Neon-Smooth */
 .conf-header {
     display: flex;
     justify-content: space-between;
-    font-size: 0.84rem;
+    align-items: baseline;
+    font-size: 0.83rem;
     font-weight: 600;
-    color: var(--ink);
-    margin-bottom: 0.35rem;
+    color: #CBD5E1;
+    margin-bottom: 0.45rem;
+}
+.conf-score-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #34D399;
 }
 .conf-track {
     width: 100%;
     height: 10px;
-    background-color: var(--bg-subtle);
+    background-color: rgba(255, 255, 255, 0.07);
     border-radius: 999px;
     overflow: hidden;
     margin-bottom: 1.25rem;
 }
 .conf-fill {
     height: 100%;
-    background: linear-gradient(90deg, #1B3B32, #C26D4A);
+    background: linear-gradient(90deg, #10B981 0%, #06B6D4 100%);
     border-radius: 999px;
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.55);
 }
 
 /* Grid Info Perjalanan */
@@ -275,45 +447,60 @@ section[data-testid="stSidebar"] * {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.9rem;
-    margin-top: 1rem;
+    margin-top: 1.1rem;
 }
 @media (max-width: 768px) {
     .travel-grid { grid-template-columns: 1fr; }
 }
 .travel-box {
-    background-color: #FAF8F3;
-    border: 1px solid var(--border-soft);
-    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    border-top: 2px solid rgba(16, 185, 129, 0.45);
+    border-radius: 13px;
     padding: 0.95rem 1.05rem;
 }
 .travel-box-label {
-    font-size: 0.72rem;
-    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.69rem;
+    font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--terracotta);
-    margin-bottom: 0.35rem;
+    letter-spacing: 0.09em;
+    color: #34D399;
+    margin-bottom: 0.4rem;
 }
 .travel-box-text {
-    font-size: 0.86rem;
-    line-height: 1.5;
-    color: var(--ink);
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: #CBD5E1;
 }
 
 /* Probabilitas Horizontal */
+.section-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #94A3B8;
+    margin-bottom: 1rem;
+}
 .prob-row {
-    margin-bottom: 0.65rem;
+    margin-bottom: 0.72rem;
 }
 .prob-meta {
     display: flex;
     justify-content: space-between;
     font-size: 0.84rem;
-    margin-bottom: 0.2rem;
+    margin-bottom: 0.28rem;
+}
+.prob-pct {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
 }
 .prob-bar-bg {
     width: 100%;
     height: 7px;
-    background-color: #ECE7DC;
+    background-color: rgba(255, 255, 255, 0.06);
     border-radius: 999px;
     overflow: hidden;
 }
@@ -333,49 +520,94 @@ section[data-testid="stSidebar"] * {
     .kpi-grid { grid-template-columns: repeat(2, 1fr); }
 }
 .kpi-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-soft);
-    border-radius: 14px;
-    padding: 1.15rem 1.25rem;
+    background: var(--bg-glass);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 1.2rem 1.3rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.kpi-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #10B981, #06B6D4);
+    opacity: 0.75;
+}
+.kpi-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(16, 185, 129, 0.35);
 }
 .kpi-label {
-    font-size: 0.76rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--ink-muted);
+    color: #94A3B8;
     font-weight: 600;
 }
 .kpi-value {
-    font-family: 'Fraunces', serif;
-    font-size: 1.75rem;
-    font-weight: 600;
-    color: var(--pine-dark);
-    margin-top: 0.25rem;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: #F8FAFC;
+    margin-top: 0.3rem;
+    letter-spacing: -0.02em;
 }
 .kpi-note {
-    font-size: 0.78rem;
-    color: var(--sage);
-    margin-top: 0.15rem;
+    font-size: 0.77rem;
+    color: #34D399;
+    margin-top: 0.2rem;
 }
 
-/* Empty state */
+/* Gambar & Grafik */
+[data-testid="stImage"] img {
+    border-radius: 12px !important;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+}
+[data-testid="stCaptionContainer"] {
+    color: #94A3B8 !important;
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 0.75rem !important;
+}
+
+/* Empty State Modern */
 .empty-state {
-    background: var(--bg-card);
-    border: 1px solid var(--border-soft);
-    border-radius: 16px;
-    padding: 2.2rem;
+    background: var(--bg-glass);
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    padding: 2.6rem 2rem;
     text-align: center;
-    margin-top: 1rem;
+    margin-top: 1.1rem;
+}
+.empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.28);
+    color: #34D399;
+    font-size: 1.25rem;
+    margin-bottom: 0.9rem;
 }
 .empty-state h4 {
-    font-family: 'Fraunces', serif;
-    color: var(--pine-dark);
-    margin-bottom: 0.4rem;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.2rem;
+    color: #F8FAFC;
+    margin: 0 0 0.45rem 0;
 }
 .empty-state p {
-    color: var(--ink-muted);
-    font-size: 0.92rem;
-    max-width: 520px;
+    color: #94A3B8;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    max-width: 540px;
     margin: 0 auto;
 }
 </style>
@@ -430,6 +662,10 @@ DESTINATION_INFO = {
     },
 }
 
+
+# ==========================================================
+# 4. LOAD MODEL & PREDIKSI (SISTEM TETAP UTUH)
+# ==========================================================
 def load_keras_model_compat(model_path: Path):
     """Memuat model .keras dengan pembersihan otomatis atribut versi Keras terbaru."""
     import re
@@ -516,6 +752,7 @@ def load_resources():
 
     return model, class_names, model_path
 
+
 def predict_image(model, img_pil: Image.Image, class_names: list[str]):
     img_resized = img_pil.convert("RGB").resize((160, 160))
     img_array = np.array(img_resized, dtype=np.float32)
@@ -525,18 +762,27 @@ def predict_image(model, img_pil: Image.Image, class_names: list[str]):
     top_idx = int(np.argmax(probs))
     return class_names[top_idx], float(probs[top_idx]) * 100.0, probs
 
+
 # ==========================================================
 # 5. SIDEBAR
 # ==========================================================
 with st.sidebar:
-    st.markdown('<div class="sidebar-brand">VistaLens</div>', unsafe_allow_html=True)
-    st.markdown('<div class="sidebar-tag">Travel Landscape Intelligence</div>', unsafe_allow_html=True)
+    st.markdown(
+        """
+<div class="sidebar-logo-row">
+    <div class="sidebar-logo-mark">▲</div>
+    <div class="sidebar-brand">VistaLens AI</div>
+</div>
+<div class="sidebar-tag">Travel Landscape Intelligence</div>
+""",
+        unsafe_allow_html=True,
+    )
 
     st.markdown(
         """
 <div class="sidebar-card">
-<strong>Tentang Aplikasi</strong><br>
-Sistem klasifikasi foto pemandangan destinasi wisata berbasis <em>Deep Learning</em> menggunakan arsitektur <strong>MobileNetV2 (Fine-Tuned)</strong> yang dibandingkan dengan <strong>Custom CNN</strong>.
+    <div class="sidebar-card-title">Tentang Aplikasi</div>
+    Sistem klasifikasi foto pemandangan destinasi wisata berbasis <em>Deep Learning</em> menggunakan arsitektur <strong>MobileNetV2 (Fine-Tuned)</strong> yang dibandingkan dengan <strong>Custom CNN</strong>.
 </div>
 """,
         unsafe_allow_html=True,
@@ -549,8 +795,8 @@ Sistem klasifikasi foto pemandangan destinasi wisata berbasis <em>Deep Learning<
     st.markdown(
         f"""
 <div class="sidebar-card">
-<strong>6 Kategori Lanskap</strong>
-<div style="margin-top:0.5rem;">{pills_html}</div>
+    <div class="sidebar-card-title">6 Kategori Lanskap</div>
+    <div>{pills_html}</div>
 </div>
 """,
         unsafe_allow_html=True,
@@ -558,20 +804,30 @@ Sistem klasifikasi foto pemandangan destinasi wisata berbasis <em>Deep Learning<
 
     model, class_names, active_model_path = load_resources()
 
-    status_text = (
-        f"Aktif &bull; <code>{active_model_path.name}</code>"
-        if active_model_path
-        else "Model belum ditemukan"
-    )
+    if active_model_path:
+        status_html = (
+            f'<div class="status-row">'
+            f'<span class="status-dot"></span>'
+            f'<span>Aktif &bull; <span class="mono-code">{active_model_path.name}</span></span>'
+            f'</div>'
+        )
+    else:
+        status_html = (
+            '<div class="status-row">'
+            '<span class="status-dot-err"></span>'
+            '<span>Model belum ditemukan</span>'
+            '</div>'
+        )
+
     st.markdown(
         f"""
 <div class="sidebar-card">
-<strong>Status Model</strong><br>
-<span style="font-size:0.82rem;">{status_text}</span>
+    <div class="sidebar-card-title">Status Model</div>
+    {status_html}
 </div>
-<div style="font-size:0.74rem; opacity:0.75; margin-top:1.2rem;">
-UAP Pembelajaran Mesin 2026<br>
-Tema: Travel &bull; Dataset: Intel Image Classification
+<div style="font-family:'JetBrains Mono', monospace; font-size:0.7rem; color:#64748B; margin-top:1.1rem; line-height:1.6;">
+    UAP Pembelajaran Mesin 2026<br>
+    Tema: Travel &bull; Intel Image Classification
 </div>
 """,
         unsafe_allow_html=True,
@@ -583,11 +839,18 @@ Tema: Travel &bull; Dataset: Intel Image Classification
 st.markdown(
     """
 <div class="hero-banner">
-<div class="hero-eyebrow">Deep Learning &bull; Computer Vision for Travel</div>
-<h1 class="hero-title">VistaLens Landscape Classifier</h1>
-<p class="hero-desc">
-Kenali karakter lanskap destinasi wisata secara instan dari sebuah foto—mulai dari pegunungan, gletser, hutan, pesisir laut, hingga ruang kota—dilengkapi panduan persiapan perjalanan dan evaluasi model.
-</p>
+    <div class="hero-top-row">
+        <div class="hero-eyebrow">● Deep Learning &bull; Computer Vision</div>
+        <div class="hero-chips">
+            <span class="hero-chip">MobileNetV2 Fine-Tuned</span>
+            <span class="hero-chip">6 Classes</span>
+            <span class="hero-chip">160×160 px</span>
+        </div>
+    </div>
+    <h1 class="hero-title">VistaLens Landscape Classifier</h1>
+    <p class="hero-desc">
+        Identifikasi karakter lanskap destinasi wisata secara instan dari sebuah foto—mulai dari pegunungan, gletser, hutan, pesisir laut, hingga ruang kota—dilengkapi analisis probabilitas, panduan persiapan perjalanan, dan dasbor evaluasi model.
+    </p>
 </div>
 """,
     unsafe_allow_html=True,
@@ -614,20 +877,20 @@ tab_pred, tab_eval = st.tabs(["Identifikasi Lanskap", "Perbandingan & Evaluasi M
 
 with tab_pred:
     uploaded_file = st.file_uploader(
-        "Unggah foto pemandangan wisata (format JPG, JPEG, atau PNG)",
+        "Unggah foto pemandangan wisata (JPG, JPEG, atau PNG)",
         type=["jpg", "jpeg", "png"],
     )
 
     if uploaded_file is not None:
         image = Image.open(uploaded_file)
-        col_img, col_res = st.columns([1, 1.25], gap="large")
+        col_img, col_res = st.columns([1, 1.28], gap="large")
 
         with col_img:
-            st.markdown('<div class="editorial-card">', unsafe_allow_html=True)
-            st.image(image, use_container_width=True)
-            w, h = image.size
-            st.caption(f"Berkas: {uploaded_file.name}  •  Resolusi asli: {w} × {h} px")
-            st.markdown("</div>", unsafe_allow_html=True)
+            with st.container(border=True):
+                st.markdown('<div class="section-eyebrow">Pratinjau Foto Masukan</div>', unsafe_allow_html=True)
+                st.image(image, use_container_width=True)
+                w, h = image.size
+                st.caption(f"Berkas: {uploaded_file.name}  •  Resolusi: {w} × {h} px")
 
         with col_res:
             with st.spinner("Menganalisis pola visual lanskap..."):
@@ -647,33 +910,33 @@ with tab_pred:
             # Kartu hasil prediksi utama
             st.markdown(
                 f"""
-<div class="editorial-card">
-<div class="result-badge">Kategori Terdeteksi</div>
-<div class="result-title">{info['nama']}</div>
-<div class="result-sub">{info['en']} &bull; Kelas dataset: <code>{pred_label}</code></div>
+<div class="glass-card">
+    <div class="result-badge">✦ Kategori Terdeteksi</div>
+    <div class="result-title">{info['nama']}</div>
+    <div class="result-sub">{info['en']} &bull; Kelas dataset: <span class="mono-code">{pred_label}</span></div>
 
-<div class="conf-header">
-<span>Tingkat Keyakinan Model</span>
-<span>{confidence:.2f}%</span>
-</div>
-<div class="conf-track">
-<div class="conf-fill" style="width: {min(confidence, 100):.2f}%;"></div>
-</div>
+    <div class="conf-header">
+        <span>Tingkat Keyakinan Model</span>
+        <span class="conf-score-num">{confidence:.2f}%</span>
+    </div>
+    <div class="conf-track">
+        <div class="conf-fill" style="width: {min(confidence, 100):.2f}%;"></div>
+    </div>
 
-<p style="font-size:0.92rem; line-height:1.6; color:#2C3632; margin-bottom:0.5rem;">
-{info['deskripsi']}
-</p>
+    <p style="font-size:0.91rem; line-height:1.65; color:#CBD5E1; margin-bottom:0.4rem;">
+        {info['deskripsi']}
+    </p>
 
-<div class="travel-grid">
-<div class="travel-box">
-<div class="travel-box-label">Rekomendasi Aktivitas</div>
-<div class="travel-box-text">{info['aktivitas']}</div>
-</div>
-<div class="travel-box">
-<div class="travel-box-label">Perlengkapan Disarankan</div>
-<div class="travel-box-text">{info['perlengkapan']}</div>
-</div>
-</div>
+    <div class="travel-grid">
+        <div class="travel-box">
+            <div class="travel-box-label">Rekomendasi Aktivitas</div>
+            <div class="travel-box-text">{info['aktivitas']}</div>
+        </div>
+        <div class="travel-box">
+            <div class="travel-box-label">Perlengkapan Disarankan</div>
+            <div class="travel-box-text">{info['perlengkapan']}</div>
+        </div>
+    </div>
 </div>
 """,
                 unsafe_allow_html=True,
@@ -688,26 +951,25 @@ with tab_pred:
             bars_html = ""
             for idx, (cls_key, pct) in enumerate(prob_items):
                 label_display = DESTINATION_INFO.get(cls_key, {}).get("nama", cls_key.title())
-                bar_color = "#1B3B32" if idx == 0 else "#A5B5AD"
-                weight = "700" if idx == 0 else "500"
+                bar_bg = "linear-gradient(90deg, #10B981, #06B6D4)" if idx == 0 else "#334155"
+                text_color = "#F8FAFC" if idx == 0 else "#94A3B8"
+                weight = "600" if idx == 0 else "400"
                 bars_html += f"""
 <div class="prob-row">
-<div class="prob-meta" style="font-weight:{weight};">
-<span>{label_display}</span>
-<span>{pct:.2f}%</span>
-</div>
-<div class="prob-bar-bg">
-<div class="prob-bar-fg" style="width:{min(pct, 100):.2f}%; background-color:{bar_color};"></div>
-</div>
+    <div class="prob-meta" style="font-weight:{weight}; color:{text_color};">
+        <span>{label_display}</span>
+        <span class="prob-pct">{pct:.2f}%</span>
+    </div>
+    <div class="prob-bar-bg">
+        <div class="prob-bar-fg" style="width:{min(pct, 100):.2f}%; background:{bar_bg};"></div>
+    </div>
 </div>
 """
             st.markdown(
                 f"""
-<div class="editorial-card">
-<div style="font-size:0.82rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:#5A6560; margin-bottom:0.9rem;">
-Distribusi Probabilitas Seluruh Kelas
-</div>
-{bars_html}
+<div class="glass-card">
+    <div class="section-eyebrow">Distribusi Probabilitas Seluruh Kelas</div>
+    {bars_html}
 </div>
 """,
                 unsafe_allow_html=True,
@@ -716,10 +978,11 @@ Distribusi Probabilitas Seluruh Kelas
         st.markdown(
             """
 <div class="empty-state">
-<h4>Mulai Analisis Foto Destinasi</h4>
-<p>
-Pilih atau seret satu foto pemandangan (gunung, gletser, hutan, pantai, bangunan, atau jalanan kota) pada kotak unggah di atas untuk melihat hasil klasifikasi dan panduan perjalanannya.
-</p>
+    <div class="empty-icon">▲</div>
+    <h4>Siap Menganalisis Foto Destinasi</h4>
+    <p>
+        Pilih atau seret satu foto pemandangan (gunung, gletser, hutan, pantai, bangunan, atau jalanan kota) pada kotak unggah di atas untuk melihat klasifikasi AI beserta rekomendasi perjalanannya.
+    </p>
 </div>
 """,
             unsafe_allow_html=True,
@@ -746,37 +1009,38 @@ with tab_eval:
         st.markdown(
             f"""
 <div class="kpi-grid">
-<div class="kpi-card">
-<div class="kpi-label">Akurasi MobileNetV2</div>
-<div class="kpi-value">{mob_acc}</div>
-<div class="kpi-note">Model utama (Fine-Tuned)</div>
-</div>
-<div class="kpi-card">
-<div class="kpi-label">F1-Score MobileNetV2</div>
-<div class="kpi-value">{mob_f1}</div>
-<div class="kpi-note">Rata-rata makro 6 kelas</div>
-</div>
-<div class="kpi-card">
-<div class="kpi-label">Akurasi Custom CNN</div>
-<div class="kpi-value">{cnn_acc}</div>
-<div class="kpi-note">Model pembanding (Baseline)</div>
-</div>
-<div class="kpi-card">
-<div class="kpi-label">Peningkatan Akurasi</div>
-<div class="kpi-value">{gain}</div>
-<div class="kpi-note">Keunggulan Transfer Learning</div>
-</div>
+    <div class="kpi-card">
+        <div class="kpi-label">Akurasi MobileNetV2</div>
+        <div class="kpi-value">{mob_acc}</div>
+        <div class="kpi-note">Model utama (Fine-Tuned)</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">F1-Score MobileNetV2</div>
+        <div class="kpi-value">{mob_f1}</div>
+        <div class="kpi-note">Rata-rata makro 6 kelas</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Akurasi Custom CNN</div>
+        <div class="kpi-value">{cnn_acc}</div>
+        <div class="kpi-note">Model pembanding (Baseline)</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Peningkatan Akurasi</div>
+        <div class="kpi-value">{gain}</div>
+        <div class="kpi-note">Keunggulan Transfer Learning</div>
+    </div>
 </div>
 """,
             unsafe_allow_html=True,
         )
 
-        st.markdown('<div class="editorial-card">', unsafe_allow_html=True)
-        st.markdown("**Ringkasan Metrik Evaluasi pada Data Uji (`seg_test`)**")
-        st.dataframe(df_metrics, use_container_width=True, hide_index=True)
-        st.markdown("</div>", unsafe_allow_html=True)
+        with st.container(border=True):
+            st.markdown('<div class="section-eyebrow">Ringkasan Metrik Evaluasi pada Data Uji (seg_test)</div>', unsafe_allow_html=True)
+            st.dataframe(df_metrics, use_container_width=True, hide_index=True)
     else:
         st.warning("File `model_metrics.json` belum ditemukan di folder utama proyek.")
+
+    st.markdown("<div style='height: 0.75rem;'></div>", unsafe_allow_html=True)
 
     # Galeri Visualisasi Evaluasi
     col_l, col_r = st.columns(2, gap="large")
@@ -787,20 +1051,20 @@ with tab_eval:
 
     with col_l:
         if img_comp:
-            st.markdown('<div class="editorial-card">', unsafe_allow_html=True)
-            st.image(str(img_comp), caption="Perbandingan Metrik Evaluasi (%)", use_container_width=True)
-            st.markdown("</div>", unsafe_allow_html=True)
+            with st.container(border=True):
+                st.markdown('<div class="section-eyebrow">Perbandingan Metrik Evaluasi (%)</div>', unsafe_allow_html=True)
+                st.image(str(img_comp), use_container_width=True)
         if img_cm_cnn:
-            st.markdown('<div class="editorial-card">', unsafe_allow_html=True)
-            st.image(str(img_cm_cnn), caption="Confusion Matrix — Custom CNN", use_container_width=True)
-            st.markdown("</div>", unsafe_allow_html=True)
+            with st.container(border=True):
+                st.markdown('<div class="section-eyebrow">Confusion Matrix — Custom CNN</div>', unsafe_allow_html=True)
+                st.image(str(img_cm_cnn), use_container_width=True)
 
     with col_r:
         if img_curve:
-            st.markdown('<div class="editorial-card">', unsafe_allow_html=True)
-            st.image(str(img_curve), caption="Kurva Akurasi Pelatihan vs Validasi", use_container_width=True)
-            st.markdown("</div>", unsafe_allow_html=True)
+            with st.container(border=True):
+                st.markdown('<div class="section-eyebrow">Kurva Pelatihan & Validasi</div>', unsafe_allow_html=True)
+                st.image(str(img_curve), use_container_width=True)
         if img_cm_mob:
-            st.markdown('<div class="editorial-card">', unsafe_allow_html=True)
-            st.image(str(img_cm_mob), caption="Confusion Matrix — MobileNetV2", use_container_width=True)
-            st.markdown("</div>", unsafe_allow_html=True)
+            with st.container(border=True):
+                st.markdown('<div class="section-eyebrow">Confusion Matrix — MobileNetV2</div>', unsafe_allow_html=True)
+                st.image(str(img_cm_mob), use_container_width=True)
