@@ -1,0 +1,16 @@
+[
+  {
+    "Model":"Custom CNN",
+    "Accuracy":80.03,
+    "Precision (Macro)":80.37,
+    "Recall (Macro)":80.28,
+    "F1-Score (Macro)":80.23
+  },
+  {
+    "Model":"MobileNetV2",
+    "Accuracy":91.1,
+    "Precision (Macro)":91.24,
+    "Recall (Macro)":91.27,
+    "F1-Score (Macro)":91.24
+  }
+]
