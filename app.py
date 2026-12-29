@@ -20,6 +20,12 @@ BASE_DIR = Path(__file__).resolve().parent
 DEFAULT_CLASSES = ["buildings", "forest", "glacier", "mountain", "sea", "street"]
 
 
+def render_html(html: str):
+    """Merender HTML secara aman tanpa terbaca sebagai blok kode Markdown oleh Streamlit."""
+    cleaned = "\n".join(line.strip() for line in html.splitlines() if line.strip())
+    st.markdown(cleaned, unsafe_allow_html=True)
+
+
 def find_model_file() -> Path | None:
     """Mencari file model .keras/.h5 secara otomatis di folder models/ maupun root."""
     candidates = [
@@ -623,42 +629,42 @@ DESTINATION_INFO = {
         "en": "Mountain Landscape",
         "deskripsi": "Lanskap dataran tinggi dengan kontur punggung bukit, puncak berbatu, dan udara sejuk yang ideal untuk petualangan luar ruang.",
         "aktivitas": "Pendakian jalur trekking, fotografi matahari terbit (golden hour), berkemah di pos datar, dan pengamatan alam.",
-        "perlengkapan": "Jaket windproof berlapis, sepatu trekking anti-selip, air minum cukup, senter kepala, dan pelindung cuaca."
+        "perlengkapan": "Jaket windproof berlapis, sepatu trekking anti-selip, air minum cukup, senter kepala, dan pelindung cuaca.",
     },
     "glacier": {
         "nama": "Gletser & Pegunungan Salju",
         "en": "Glacier & Alpine Snow",
         "deskripsi": "Kawasan bersuhu dingin ekstrem dengan hamparan salju abadi, lembah es, dan cahaya pantulan yang terang.",
         "aktivitas": "Ekspedisi salju berpemandu, fotografi lanskap musim dingin, wisata kereta gantung, atau olahraga ski.",
-        "perlengkapan": "Lapisan pakaian thermal, jaket insulated, sarung tangan tahan air, kacamata anti-UV, dan sepatu bergerigi."
+        "perlengkapan": "Lapisan pakaian thermal, jaket insulated, sarung tangan tahan air, kacamata anti-UV, dan sepatu bergerigi.",
     },
     "forest": {
         "nama": "Hutan & Kawasan Hijau",
         "en": "Forest & Woodland",
         "deskripsi": "Area pepohonan lebat dengan kanopi rindang, kelembapan alami tinggi, dan ekosistem flora-fauna yang tenang.",
         "aktivitas": "Jalan santai di jalur ekowisata, pengamatan burung, forest bathing, serta berkemah di area resmi.",
-        "perlengkapan": "Losion anti-serangga, celana panjang nyaman, jas hujan ringan, botol minum isi ulang, dan kotak P3K ringkas."
+        "perlengkapan": "Losion anti-serangga, celana panjang nyaman, jas hujan ringan, botol minum isi ulang, dan kotak P3K ringkas.",
     },
     "sea": {
         "nama": "Laut & Pesisir Pantai",
         "en": "Sea & Coastal View",
         "deskripsi": "Destinasi garis pantai dengan cakrawala terbuka, angin laut, serta perpaduan warna biru perairan dan langit.",
         "aktivitas": "Relaksasi tepi pantai, snorkeling, berlayar ringan, serta menikmati panorama matahari terbenam.",
-        "perlengkapan": "Tabir surya SPF tinggi, kacamata hitam, pakaian berbahan ringan, topi lebar, dan tas tahan cipratan air."
+        "perlengkapan": "Tabir surya SPF tinggi, kacamata hitam, pakaian berbahan ringan, topi lebar, dan tas tahan cipratan air.",
     },
     "buildings": {
         "nama": "Arsitektur & Wisata Kota",
         "en": "Urban Architecture & Buildings",
         "deskripsi": "Kawasan perkotaan dengan deretan bangunan modern maupun bersejarah, pusat kebudayaan, dan landmark ikonik.",
         "aktivitas": "Tur jalan kaki arsitektur, kunjungan museum atau galeri, fotografi urban, dan wisata kuliner kota.",
-        "perlengkapan": "Sepatu jalan kaki yang empuk, tas selempang aman, power bank, dan peta transportasi publik lokal."
+        "perlengkapan": "Sepatu jalan kaki yang empuk, tas selempang aman, power bank, dan peta transportasi publik lokal.",
     },
     "street": {
         "nama": "Koridor Jalan & Ruang Publik",
         "en": "City Street & Promenade",
         "deskripsi": "Ruang jalanan perkotaan yang hidup dengan dinamika aktivitas lokal, deretan toko, kafe, dan kehidupan sehari-hari.",
         "aktivitas": "Eksplorasi kuliner jalanan, street photography, berbelanja kerajinan lokal, dan menyusuri distrik tua.",
-        "perlengkapan": "Pakaian kasual nyaman, uang tunai secukupnya untuk UMKM lokal, dan kewaspadaan terhadap lalu lintas sekitar."
+        "perlengkapan": "Pakaian kasual nyaman, uang tunai secukupnya untuk UMKM lokal, dan kewaspadaan terhadap lalu lintas sekitar.",
     },
 }
 
@@ -767,39 +773,36 @@ def predict_image(model, img_pil: Image.Image, class_names: list[str]):
 # 5. SIDEBAR
 # ==========================================================
 with st.sidebar:
-    st.markdown(
+    render_html(
         """
-<div class="sidebar-logo-row">
-    <div class="sidebar-logo-mark">▲</div>
-    <div class="sidebar-brand">VistaLens AI</div>
-</div>
-<div class="sidebar-tag">Travel Landscape Intelligence</div>
-""",
-        unsafe_allow_html=True,
+        <div class="sidebar-logo-row">
+            <div class="sidebar-logo-mark">▲</div>
+            <div class="sidebar-brand">VistaLens AI</div>
+        </div>
+        <div class="sidebar-tag">Travel Landscape Intelligence</div>
+        """
     )
 
-    st.markdown(
+    render_html(
         """
-<div class="sidebar-card">
-    <div class="sidebar-card-title">Tentang Aplikasi</div>
-    Sistem klasifikasi foto pemandangan destinasi wisata berbasis <em>Deep Learning</em> menggunakan arsitektur <strong>MobileNetV2 (Fine-Tuned)</strong> yang dibandingkan dengan <strong>Custom CNN</strong>.
-</div>
-""",
-        unsafe_allow_html=True,
+        <div class="sidebar-card">
+            <div class="sidebar-card-title">Tentang Aplikasi</div>
+            Sistem klasifikasi foto pemandangan destinasi wisata berbasis <em>Deep Learning</em> menggunakan arsitektur <strong>MobileNetV2 (Fine-Tuned)</strong> yang dibandingkan dengan <strong>Custom CNN</strong>.
+        </div>
+        """
     )
 
     pills_html = "".join(
         f'<span class="cat-pill">{info["nama"]}</span>'
         for info in DESTINATION_INFO.values()
     )
-    st.markdown(
+    render_html(
         f"""
-<div class="sidebar-card">
-    <div class="sidebar-card-title">6 Kategori Lanskap</div>
-    <div>{pills_html}</div>
-</div>
-""",
-        unsafe_allow_html=True,
+        <div class="sidebar-card">
+            <div class="sidebar-card-title">6 Kategori Lanskap</div>
+            <div>{pills_html}</div>
+        </div>
+        """
     )
 
     model, class_names, active_model_path = load_resources()
@@ -809,51 +812,49 @@ with st.sidebar:
             f'<div class="status-row">'
             f'<span class="status-dot"></span>'
             f'<span>Aktif &bull; <span class="mono-code">{active_model_path.name}</span></span>'
-            f'</div>'
+            f"</div>"
         )
     else:
         status_html = (
             '<div class="status-row">'
             '<span class="status-dot-err"></span>'
-            '<span>Model belum ditemukan</span>'
-            '</div>'
+            "<span>Model belum ditemukan</span>"
+            "</div>"
         )
 
-    st.markdown(
+    render_html(
         f"""
-<div class="sidebar-card">
-    <div class="sidebar-card-title">Status Model</div>
-    {status_html}
-</div>
-<div style="font-family:'JetBrains Mono', monospace; font-size:0.7rem; color:#64748B; margin-top:1.1rem; line-height:1.6;">
-    UAP Pembelajaran Mesin 2026<br>
-    Tema: Travel &bull; Intel Image Classification
-</div>
-""",
-        unsafe_allow_html=True,
+        <div class="sidebar-card">
+            <div class="sidebar-card-title">Status Model</div>
+            {status_html}
+        </div>
+        <div style="font-family:'JetBrains Mono', monospace; font-size:0.7rem; color:#64748B; margin-top:1.1rem; line-height:1.6;">
+            UAP Pembelajaran Mesin 2026<br>
+            Tema: Travel &bull; Intel Image Classification
+        </div>
+        """
     )
 
 # ==========================================================
 # 6. HERO BANNER
 # ==========================================================
-st.markdown(
+render_html(
     """
-<div class="hero-banner">
-    <div class="hero-top-row">
-        <div class="hero-eyebrow">● Deep Learning &bull; Computer Vision</div>
-        <div class="hero-chips">
-            <span class="hero-chip">MobileNetV2 Fine-Tuned</span>
-            <span class="hero-chip">6 Classes</span>
-            <span class="hero-chip">160×160 px</span>
+    <div class="hero-banner">
+        <div class="hero-top-row">
+            <div class="hero-eyebrow">● Deep Learning &bull; Computer Vision</div>
+            <div class="hero-chips">
+                <span class="hero-chip">MobileNetV2 Fine-Tuned</span>
+                <span class="hero-chip">6 Classes</span>
+                <span class="hero-chip">160×160 px</span>
+            </div>
         </div>
+        <h1 class="hero-title">VistaLens Landscape Classifier</h1>
+        <p class="hero-desc">
+            Identifikasi karakter lanskap destinasi wisata secara instan dari sebuah foto—mulai dari pegunungan, gletser, hutan, pesisir laut, hingga ruang kota—dilengkapi analisis probabilitas, panduan persiapan perjalanan, dan dasbor evaluasi model.
+        </p>
     </div>
-    <h1 class="hero-title">VistaLens Landscape Classifier</h1>
-    <p class="hero-desc">
-        Identifikasi karakter lanskap destinasi wisata secara instan dari sebuah foto—mulai dari pegunungan, gletser, hutan, pesisir laut, hingga ruang kota—dilengkapi analisis probabilitas, panduan persiapan perjalanan, dan dasbor evaluasi model.
-    </p>
-</div>
-""",
-    unsafe_allow_html=True,
+    """
 )
 
 # Validasi ketersediaan model dengan panduan diagnosis yang jelas
@@ -861,7 +862,11 @@ if model is None:
     st.error("File model `.keras` belum ditemukan oleh aplikasi.")
     models_dir = BASE_DIR / "models"
     found_in_root = [p.name for p in BASE_DIR.iterdir()] if BASE_DIR.exists() else []
-    found_in_models = [p.name for p in models_dir.iterdir()] if models_dir.exists() else ["(folder models/ belum ada)"]
+    found_in_models = (
+        [p.name for p in models_dir.iterdir()]
+        if models_dir.exists()
+        else ["(folder models/ belum ada)"]
+    )
     st.info(
         f"**Lokasi folder aplikasi saat ini:** `{BASE_DIR}`\n\n"
         f"**Isi folder utama:** `{found_in_root}`\n\n"
@@ -887,14 +892,16 @@ with tab_pred:
 
         with col_img:
             with st.container(border=True):
-                st.markdown('<div class="section-eyebrow">Pratinjau Foto Masukan</div>', unsafe_allow_html=True)
+                render_html('<div class="section-eyebrow">Pratinjau Foto Masukan</div>')
                 st.image(image, use_container_width=True)
                 w, h = image.size
                 st.caption(f"Berkas: {uploaded_file.name}  •  Resolusi: {w} × {h} px")
 
         with col_res:
             with st.spinner("Menganalisis pola visual lanskap..."):
-                pred_label, confidence, all_probs = predict_image(model, image, class_names)
+                pred_label, confidence, all_probs = predict_image(
+                    model, image, class_names
+                )
 
             info = DESTINATION_INFO.get(
                 pred_label,
@@ -908,38 +915,34 @@ with tab_pred:
             )
 
             # Kartu hasil prediksi utama
-            st.markdown(
+            render_html(
                 f"""
-<div class="glass-card">
-    <div class="result-badge">✦ Kategori Terdeteksi</div>
-    <div class="result-title">{info['nama']}</div>
-    <div class="result-sub">{info['en']} &bull; Kelas dataset: <span class="mono-code">{pred_label}</span></div>
-
-    <div class="conf-header">
-        <span>Tingkat Keyakinan Model</span>
-        <span class="conf-score-num">{confidence:.2f}%</span>
-    </div>
-    <div class="conf-track">
-        <div class="conf-fill" style="width: {min(confidence, 100):.2f}%;"></div>
-    </div>
-
-    <p style="font-size:0.91rem; line-height:1.65; color:#CBD5E1; margin-bottom:0.4rem;">
-        {info['deskripsi']}
-    </p>
-
-    <div class="travel-grid">
-        <div class="travel-box">
-            <div class="travel-box-label">Rekomendasi Aktivitas</div>
-            <div class="travel-box-text">{info['aktivitas']}</div>
-        </div>
-        <div class="travel-box">
-            <div class="travel-box-label">Perlengkapan Disarankan</div>
-            <div class="travel-box-text">{info['perlengkapan']}</div>
-        </div>
-    </div>
-</div>
-""",
-                unsafe_allow_html=True,
+                <div class="glass-card">
+                    <div class="result-badge">✦ Kategori Terdeteksi</div>
+                    <div class="result-title">{info['nama']}</div>
+                    <div class="result-sub">{info['en']} &bull; Kelas dataset: <span class="mono-code">{pred_label}</span></div>
+                    <div class="conf-header">
+                        <span>Tingkat Keyakinan Model</span>
+                        <span class="conf-score-num">{confidence:.2f}%</span>
+                    </div>
+                    <div class="conf-track">
+                        <div class="conf-fill" style="width: {min(confidence, 100):.2f}%;"></div>
+                    </div>
+                    <p style="font-size:0.91rem; line-height:1.65; color:#CBD5E1; margin-bottom:0.4rem;">
+                        {info['deskripsi']}
+                    </p>
+                    <div class="travel-grid">
+                        <div class="travel-box">
+                            <div class="travel-box-label">Rekomendasi Aktivitas</div>
+                            <div class="travel-box-text">{info['aktivitas']}</div>
+                        </div>
+                        <div class="travel-box">
+                            <div class="travel-box-label">Perlengkapan Disarankan</div>
+                            <div class="travel-box-text">{info['perlengkapan']}</div>
+                        </div>
+                    </div>
+                </div>
+                """
             )
 
             # Distribusi probabilitas kustom
@@ -950,42 +953,47 @@ with tab_pred:
             )
             bars_html = ""
             for idx, (cls_key, pct) in enumerate(prob_items):
-                label_display = DESTINATION_INFO.get(cls_key, {}).get("nama", cls_key.title())
-                bar_bg = "linear-gradient(90deg, #10B981, #06B6D4)" if idx == 0 else "#334155"
+                label_display = DESTINATION_INFO.get(cls_key, {}).get(
+                    "nama", cls_key.title()
+                )
+                bar_bg = (
+                    "linear-gradient(90deg, #10B981, #06B6D4)"
+                    if idx == 0
+                    else "#334155"
+                )
                 text_color = "#F8FAFC" if idx == 0 else "#94A3B8"
                 weight = "600" if idx == 0 else "400"
-                bars_html += f"""
-<div class="prob-row">
-    <div class="prob-meta" style="font-weight:{weight}; color:{text_color};">
-        <span>{label_display}</span>
-        <span class="prob-pct">{pct:.2f}%</span>
-    </div>
-    <div class="prob-bar-bg">
-        <div class="prob-bar-fg" style="width:{min(pct, 100):.2f}%; background:{bar_bg};"></div>
-    </div>
-</div>
-"""
-            st.markdown(
+                bars_html += (
+                    f'<div class="prob-row">'
+                    f'<div class="prob-meta" style="font-weight:{weight}; color:{text_color};">'
+                    f"<span>{label_display}</span>"
+                    f'<span class="prob-pct">{pct:.2f}%</span>'
+                    f"</div>"
+                    f'<div class="prob-bar-bg">'
+                    f'<div class="prob-bar-fg" style="width:{min(pct, 100):.2f}%; background:{bar_bg};"></div>'
+                    f"</div>"
+                    f"</div>"
+                )
+
+            render_html(
                 f"""
-<div class="glass-card">
-    <div class="section-eyebrow">Distribusi Probabilitas Seluruh Kelas</div>
-    {bars_html}
-</div>
-""",
-                unsafe_allow_html=True,
+                <div class="glass-card">
+                    <div class="section-eyebrow">Distribusi Probabilitas Seluruh Kelas</div>
+                    {bars_html}
+                </div>
+                """
             )
     else:
-        st.markdown(
+        render_html(
             """
-<div class="empty-state">
-    <div class="empty-icon">▲</div>
-    <h4>Siap Menganalisis Foto Destinasi</h4>
-    <p>
-        Pilih atau seret satu foto pemandangan (gunung, gletser, hutan, pantai, bangunan, atau jalanan kota) pada kotak unggah di atas untuk melihat klasifikasi AI beserta rekomendasi perjalanannya.
-    </p>
-</div>
-""",
-            unsafe_allow_html=True,
+            <div class="empty-state">
+                <div class="empty-icon">▲</div>
+                <h4>Siap Menganalisis Foto Destinasi</h4>
+                <p>
+                    Pilih atau seret satu foto pemandangan (gunung, gletser, hutan, pantai, bangunan, atau jalanan kota) pada kotak unggah di atas untuk melihat klasifikasi AI beserta rekomendasi perjalanannya.
+                </p>
+            </div>
+            """
         )
 
 with tab_eval:
@@ -999,43 +1007,48 @@ with tab_eval:
 
         cnn_acc = f"{cnn_row.iloc[0]['Accuracy']:.2f}%" if not cnn_row.empty else "-"
         mob_acc = f"{mob_row.iloc[0]['Accuracy']:.2f}%" if not mob_row.empty else "-"
-        mob_f1 = f"{mob_row.iloc[0]['F1-Score (Macro)']:.2f}%" if not mob_row.empty else "-"
+        mob_f1 = (
+            f"{mob_row.iloc[0]['F1-Score (Macro)']:.2f}%"
+            if not mob_row.empty
+            else "-"
+        )
         gain = (
             f"+{(mob_row.iloc[0]['Accuracy'] - cnn_row.iloc[0]['Accuracy']):.2f}%"
             if (not mob_row.empty and not cnn_row.empty)
             else "-"
         )
 
-        st.markdown(
+        render_html(
             f"""
-<div class="kpi-grid">
-    <div class="kpi-card">
-        <div class="kpi-label">Akurasi MobileNetV2</div>
-        <div class="kpi-value">{mob_acc}</div>
-        <div class="kpi-note">Model utama (Fine-Tuned)</div>
-    </div>
-    <div class="kpi-card">
-        <div class="kpi-label">F1-Score MobileNetV2</div>
-        <div class="kpi-value">{mob_f1}</div>
-        <div class="kpi-note">Rata-rata makro 6 kelas</div>
-    </div>
-    <div class="kpi-card">
-        <div class="kpi-label">Akurasi Custom CNN</div>
-        <div class="kpi-value">{cnn_acc}</div>
-        <div class="kpi-note">Model pembanding (Baseline)</div>
-    </div>
-    <div class="kpi-card">
-        <div class="kpi-label">Peningkatan Akurasi</div>
-        <div class="kpi-value">{gain}</div>
-        <div class="kpi-note">Keunggulan Transfer Learning</div>
-    </div>
-</div>
-""",
-            unsafe_allow_html=True,
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-label">Akurasi MobileNetV2</div>
+                    <div class="kpi-value">{mob_acc}</div>
+                    <div class="kpi-note">Model utama (Fine-Tuned)</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">F1-Score MobileNetV2</div>
+                    <div class="kpi-value">{mob_f1}</div>
+                    <div class="kpi-note">Rata-rata makro 6 kelas</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Akurasi Custom CNN</div>
+                    <div class="kpi-value">{cnn_acc}</div>
+                    <div class="kpi-note">Model pembanding (Baseline)</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Peningkatan Akurasi</div>
+                    <div class="kpi-value">{gain}</div>
+                    <div class="kpi-note">Keunggulan Transfer Learning</div>
+                </div>
+            </div>
+            """
         )
 
         with st.container(border=True):
-            st.markdown('<div class="section-eyebrow">Ringkasan Metrik Evaluasi pada Data Uji (seg_test)</div>', unsafe_allow_html=True)
+            render_html(
+                '<div class="section-eyebrow">Ringkasan Metrik Evaluasi pada Data Uji (seg_test)</div>'
+            )
             st.dataframe(df_metrics, use_container_width=True, hide_index=True)
     else:
         st.warning("File `model_metrics.json` belum ditemukan di folder utama proyek.")
@@ -1052,19 +1065,27 @@ with tab_eval:
     with col_l:
         if img_comp:
             with st.container(border=True):
-                st.markdown('<div class="section-eyebrow">Perbandingan Metrik Evaluasi (%)</div>', unsafe_allow_html=True)
+                render_html(
+                    '<div class="section-eyebrow">Perbandingan Metrik Evaluasi (%)</div>'
+                )
                 st.image(str(img_comp), use_container_width=True)
         if img_cm_cnn:
             with st.container(border=True):
-                st.markdown('<div class="section-eyebrow">Confusion Matrix — Custom CNN</div>', unsafe_allow_html=True)
+                render_html(
+                    '<div class="section-eyebrow">Confusion Matrix — Custom CNN</div>'
+                )
                 st.image(str(img_cm_cnn), use_container_width=True)
 
     with col_r:
         if img_curve:
             with st.container(border=True):
-                st.markdown('<div class="section-eyebrow">Kurva Pelatihan & Validasi</div>', unsafe_allow_html=True)
+                render_html(
+                    '<div class="section-eyebrow">Kurva Pelatihan & Validasi</div>'
+                )
                 st.image(str(img_curve), use_container_width=True)
         if img_cm_mob:
             with st.container(border=True):
-                st.markdown('<div class="section-eyebrow">Confusion Matrix — MobileNetV2</div>', unsafe_allow_html=True)
+                render_html(
+                    '<div class="section-eyebrow">Confusion Matrix — MobileNetV2</div>'
+                )
                 st.image(str(img_cm_mob), use_container_width=True)
