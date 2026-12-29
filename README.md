@@ -1,6 +1,6 @@
 # VistaLens AI — Travel Destination Landscape Classification
 
-[![Streamlit App](https://img.shields.io/badge/Live%20Demo-Streamlit%20Cloud-1B3B32?style=for-the-badge&logo=streamlit&logoColor=white)](TEMPEL_LINK_STREAMLIT_KAMU_DI_SINI)
+[![Streamlit App](https://img.shields.io/badge/Live%20Demo-Streamlit%20Cloud-1B3B32?style=for-the-badge&logo=streamlit&logoColor=white)](https://uap-ml-vistalens-ai-cncmpa6fbyu55vm5ppnhic.streamlit.app/)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![TensorFlow](https://img.shields.io/badge/TensorFlow%20%2F%20Keras-Deep%20Learning-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white)](https://www.tensorflow.org/)
 
@@ -13,7 +13,7 @@ Aplikasi web berbasis *Deep Learning* untuk mengklasifikasikan foto pemandangan 
 ## Tautan Demo Langsung
 
 - **Aplikasi Web (Streamlit Community Cloud):** [Klik di sini untuk membuka VistaLens AI](https://uap-ml-vistalens-ai-cncmpa6fbyu55vm5ppnhic.streamlit.app/)
-- **Repositori GitHub:** [https://github.com/USERNAME_KAMU/NAMA_REPO_KAMU](https://github.com/USERNAME_KAMU/NAMA_REPO_KAMU)
+- **Repositori GitHub:** (https://github.com/AndraAlfaresa/uap-ml-vistalens-ai)
 
 ---
 
@@ -137,10 +137,10 @@ Evaluasi dilakukan pada data uji (`seg_test`) yang belum pernah dilihat model se
 
 | Model | Accuracy | Precision (Macro) | Recall (Macro) | F1-Score (Macro) |
 | :--- | :---: | :---: | :---: | :---: |
-| **Custom CNN (Baseline)** | XX.XX% | XX.XX% | XX.XX% | XX.XX% |
-| **MobileNetV2 (Fine-Tuned)** | XX.XX% | XX.XX% | XX.XX% | XX.XX% |
+| **Custom CNN (Baseline)** | 80.03% | 80.37% | 80.28% | 80.23% |
+| **MobileNetV2 (Fine-Tuned)** | 91.1% | 91.24% | 91.27% | 91.24% |
 
-*(Catatan: Isi angka `XX.XX%` sesuai hasil di file `model_metrics.json` milikmu.)*
+
 
 ### Grafik Perbandingan Metrik & Kurva Pelatihan
 
